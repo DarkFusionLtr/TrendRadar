@@ -11,12 +11,67 @@
 - 正则表达式（/pattern/ 语法）
 - 显示名称（=> 别名 语法）
 - 组别名（[组别名] 语法，作为词组第一行）
+- FastRuleFilter（FlashText + 正则兜底极速匹配）
 """
 
 import os
 import re
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Union
+from flashtext import KeywordProcessor
+
+
+class FastRuleFilter:
+    """
+    FlashText + 正则兜底极速规则匹配器
+    - 纯文本词汇总成前缀树，O(N) 复杂度一次性匹配
+    - 带正则的规则使用编译后的 regex 兜底匹配
+    """
+
+    def __init__(self, items: Optional[List[Union[str, Dict]]] = None):
+        self.kw_processor = KeywordProcessor(case_sensitive=False)
+        self.has_plain = False
+        self.regex_patterns = []
+
+        if items:
+            for item in items:
+                self.add_item(item)
+
+    def add_item(self, item: Union[str, Dict]):
+        if isinstance(item, str):
+            word = item.strip()
+            if word:
+                self.kw_processor.add_keyword(word)
+                self.has_plain = True
+            return
+
+        if item.get("is_regex") and item.get("pattern"):
+            self.regex_patterns.append(item["pattern"])
+        else:
+            word = item.get("word", "").strip()
+            if word:
+                self.kw_processor.add_keyword(word)
+                self.has_plain = True
+
+    def match_any(self, title_lower: str) -> bool:
+        """判断是否命中任意一条规则"""
+        if self.has_plain and self.kw_processor.extract_keywords(title_lower):
+            return True
+        for pattern in self.regex_patterns:
+            if pattern.search(title_lower):
+                return True
+        return False
+
+
+# 规则缓存，避免每次匹配重复构建 FlashText 树
+_FILTER_CACHE: Dict[int, FastRuleFilter] = {}
+
+
+def _get_fast_filter(items: List[Union[str, Dict]]) -> FastRuleFilter:
+    cache_key = id(items)
+    if cache_key not in _FILTER_CACHE:
+        _FILTER_CACHE[cache_key] = FastRuleFilter(items)
+    return _FILTER_CACHE[cache_key]
 
 
 def _parse_word(word: str) -> Dict:
@@ -72,7 +127,7 @@ def _parse_word(word: str) -> Dict:
 
 def _word_matches(word_config: Union[str, Dict], title_lower: str) -> bool:
     """
-    检查词是否在标题中匹配
+    检查词是否在标题中匹配（单条规则匹配，供必须词 all() 校验使用）
 
     Args:
         word_config: 词配置（字符串或字典）
@@ -250,7 +305,7 @@ def matches_word_groups(
     global_filters: Optional[List[Union[str, Dict]]] = None,
 ) -> bool:
     """
-    检查标题是否匹配词组规则
+    检查标题是否匹配词组规则（使用 FastRuleFilter 加速匹配）
 
     Args:
         title: 标题文本
@@ -269,20 +324,18 @@ def matches_word_groups(
 
     title_lower = title.lower()
 
-    # 全局过滤检查（优先级最高）
+    # 全局过滤检查（优先级最高，使用 FastRuleFilter 一次性匹配）
     if global_filters:
-        if any(
-            _word_matches(global_item, title_lower) for global_item in global_filters
-        ):
+        if _get_fast_filter(global_filters).match_any(title_lower):
             return False
 
     # 如果没有配置词组，则匹配所有标题（支持显示全部新闻）
     if not word_groups:
         return True
 
-    # 过滤词检查（兼容新旧格式）
-    for filter_item in filter_words:
-        if _word_matches(filter_item, title_lower):
+    # 过滤词检查（使用 FastRuleFilter 一次性匹配）
+    if filter_words:
+        if _get_fast_filter(filter_words).match_any(title_lower):
             return False
 
     # 词组匹配检查
@@ -290,22 +343,6 @@ def matches_word_groups(
         required_words = group["required"]
         normal_words = group["normal"]
 
-        # 必须词检查
+        # 必须词检查（所有必须词均需命中）
         if required_words:
             all_required_present = all(
-                _word_matches(req_item, title_lower) for req_item in required_words
-            )
-            if not all_required_present:
-                continue
-
-        # 普通词检查
-        if normal_words:
-            any_normal_present = any(
-                _word_matches(normal_item, title_lower) for normal_item in normal_words
-            )
-            if not any_normal_present:
-                continue
-
-        return True
-
-    return False
