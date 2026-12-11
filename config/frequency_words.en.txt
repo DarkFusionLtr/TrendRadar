@@ -1,258 +1,45 @@
 # ═══════════════════════════════════════════════════════════════
-#                TrendRadar Frequency-words Configuration
+#           TrendRadar 高纯度漏斗配置文件 (95% 精筛版)
 #                         Version: 1.1.0
 # ═══════════════════════════════════════════════════════════════
 
-# Visual config editor: https://sansan0.github.io/TrendRadar/
-#
-# Lines beginning with # are comments only.
-#
-# This file defines the news keywords you care about.
-# The system automatically crawls hot-list news containing these keywords and pushes them to you.
-#
-# The file has two sections:
-#   [GLOBAL_FILTER]  - Global filter: exclude content you don't want to see
-#   [WORD_GROUPS]    - Word groups: define keywords you want to follow
-#
-# ═══════════════════════════════════════════════════════════════
-
-
-# ───────────────────────────────────────────────────────────────
-#                        Global Filter
-# ───────────────────────────────────────────────────────────────
-# Write words you don't want to see here, one per line.
-# News containing these words is auto-excluded and won't appear in pushes.
-#
-# Usage:
-#   clickbait         A bare word; news containing "clickbait" is filtered
-#   /foo|bar/         Wrap with /.../ to match multiple words (separated by |)
-
 [GLOBAL_FILTER]
-# Filter clickbait headlines
-震惊
+# 1. 全局黑名单：屏蔽 Reddit 日常水贴标签、同人图、求助帖及打折促销信息
+/\bHelp\b|\bQuestion\b|\bSupport\b|\bGiveaway\b|\bCosplay\b|\bMeme\b|\bFanart\b|\bWallpaper\b|\bScreenshot\b|\bDeal\b|\bDeals\b|\bDiscount\b|\bSale\b|\bFree\b|\bMegathread\b|\bDiscussion\b/
+求助
+提问
+求推荐
+同人图
+壁纸
+打折
 
-
-
-# ───────────────────────────────────────────────────────────────
-#                        Word Groups
-# ───────────────────────────────────────────────────────────────
-# Define the keywords you want to follow here.
-# Groups are separated by blank lines; keywords within a group are OR-related.
-#
-# ┌─────────────────────────────────────────────────────────────┐
-# │                      Syntax cheat sheet                      │
-# └─────────────────────────────────────────────────────────────┘
-#
-# Keyword syntax:
-#   keyword          Plain keyword; matched if the title contains it
-#   /regex/          Regex match (case-insensitive by default)
-#   keyword => alias Give a keyword a display alias
-#   [group alias]    First line of a group; names the whole group
-#   +keyword         Required word; all required words must match
-#   !keyword         Exclude word; matching excludes that news item (current group only)
-#   @number          Limit how many items this group shows
-#
-# Display-name priority:
-#   1. Group alias present → show the group alias
-#   2. No group alias → show the joined aliases of each line (joined with " / ")
-#   3. No alias → show the keyword itself
-#
-#
-# ┌─────────────────────────────────────────────────────────────┐
-# │                      Basics (recommended)                    │
-# └─────────────────────────────────────────────────────────────┘
-#
-# 1. Simplest: a bare keyword
-#    ────────────────────
-#    华为
-#
-#    Effect: matches all news containing "华为"
-#
-#
-# 2. Multiple keywords grouped together
-#    ────────────────────
-#    华为
-#    鸿蒙
-#    任正非
-#
-#    Effect: matches news containing "华为" OR "鸿蒙" OR "任正非"; shown as "华为 / 鸿蒙 / 任正非"
-#
-#
-# 3. Name the group (recommended)
-#    ────────────────────
-#    [华为]
-#    华为
-#    鸿蒙
-#    任正非
-#
-#    Effect: same as above, but the display name is "华为" (more concise)
-#
-#
-# ┌─────────────────────────────────────────────────────────────┐
-# │                      Advanced (optional)                     │
-# └─────────────────────────────────────────────────────────────┘
-#
-# 4. Match multiple words with a regex (one-liner)
-#    ────────────────────
-#    /华为|鸿蒙|任正非/ => 华为
-#
-#    Effect: matches news containing "华为" OR "鸿蒙" OR "任正非"; shown as "华为"
-#    Note: separate words inside /.../ with |; the part after => is the display name
-#
-#    💡 Don't know regex? Ask the AI:
-#       "Write a regex that matches text containing '华为' or '鸿蒙' or '任正非'.
-#        Format: /regex/ => display_name"
-#
-#
-# 5. Match an English word precisely (avoid false matches)
-#    ────────────────────
-#    /\bAI\b/i => AI
-#
-#    Note: \b is a word boundary, to avoid matching "AI" inside "MAIL"
-#          /i makes it case-insensitive: "ai", "AI", "Ai" all match
-#
-#    💡 Don't know regex? Ask the AI:
-#       "Write a regex that precisely matches the English word 'AI' (not the AI in MAIL),
-#        case-insensitive. Format: /regex/i => display_name"
-#
-#
-# 6. Exclude specific content
-#    ────────────────────
-#    [Apple Inc.]
-#    苹果
-#    !水果
-#    !果园
-#
-#    Effect: matches "苹果" but excludes news containing "水果" or "果园"
-#    Note: words starting with ! mean "exclude"
-#
-#
-# 7. Limit the number of items
-#    ────────────────────
-#    [Tech News]
-#    科技
-#    @5
-#
-#    Effect: shows at most 5 matching news items
-#    Note: @number limits the count
-#
-#
-# 8. Require multiple words at once
-#    ────────────────────
-#    +苹果
-#    +发布会
-#
-#    Effect: must contain both "苹果" and "发布会" to match
-#    Note: words starting with + mean "required"
-#
-# ───────────────────────────────────────────────────────────────
 
 [WORD_GROUPS]
 
 # ═══════════════════════════════════════════════════════════════
-#                         Companies & Brands
+#                    1. 硬核技术与画质横评（二维交叉锁定）
 # ═══════════════════════════════════════════════════════════════
-
-/胖东来|于东来/ => 胖东来
-
-/深度求索|幻方量化|梁文锋|\bDeepSeek\b/ => DeepSeek
-
-/华为|任正非|余承东|鸿蒙|海思|昇腾|鲲鹏|\bHUAWEI\b|\bHarmonyOS\b|\bHiSilicon\b/ => Huawei
-
-/比亚迪|王传福|方程豹|腾势|仰望|弗迪|刀片电池|云辇|\bBYD\b|\bDenza\b|\bYangwang\b/ => BYD
-
-/大疆|汪滔|灵眸|如影|\bDJI\b|\bRoboMaster\b|\bMavic\b|\bZenmuse\b/ => DJI
-
-/宇树|王兴兴|\bUnitree\b/ => Unitree Robotics
-
-/智元|灵犀|稚晖君|彭志辉|AgiBot/ => Agibot Robotics
-/众擎|EngineAI|赵同阳/ => EngineAI Robotics
-
-/黑神话|冯骥/ => Black Myth: Wukong
-
-/影之刃零|梁其伟/ => Blade of Fate
-
-/三体|流浪地球|刘慈欣|郭帆/ => Three-Body / Wandering Earth
-
-申奥
-
-/京东|刘强东|\bJD\b|\bJingdong\b/ => JD.com
-
-/字节|张一鸣|梁汝波|抖音|\bByteDance\b|\bTikTok\b|\bDouyin\b|\bLark\b|\bCapCut\b/ => ByteDance
-
-/腾讯|鹅厂|马化腾|微信|QQ|天美|阅文集团|微众银行|\bTencent\b|\bPony Ma\b|\bWeChat\b|\bLightSpeed\b|\bWeBank\b/ => Tencent
-
-/qwen|minimax|glm/ => Chinese Open-source Models
-
-/特斯拉|马斯克|\bTesla\b|\bElon Musk\b|\bCybertruck\b|\bModel 3\b|\bModel Y\b|\bModel S\b|\bModel X\b|\bFSD\b/ => Tesla
-
-/英伟达|黄仁勋|\bNVIDIA\b|\bGeForce\b|\bRTX\b|\bCUDA\b|\bJensen Huang\b/ => NVIDIA
-/苏姿丰|锐龙|霄龙|\bAMD\b|\bRyzen\b|\bEPYC\b|\bRadeon\b|\bLisa Su\b/ => AMD
-
-/微软|\bMicrosoft\b|\bWindows\b|\bAzure\b|\bSatya Nadella\b|\bCopilot\b/ => Microsoft
-/谷歌|皮查伊|安卓|油管|\bGoogle\b|\bAlphabet\b|\bAndroid\b|\bChrome\b|\bYouTube\b|\bGemini\b|\bDeepMind\b|\bWaymo\b/ => Google
-/库克|\biPhone\b|\biPad\b|\bMacBook\b|\biOS\b|\bVision Pro\b|\bAirPods\b|\bApple\b|\bTim Cook\b/ => Apple
-
-/\bOpenAI\b|\bChatGPT\b|\bSora\b|\bDALL-E\b|\bSam Altman\b|\bGreg Brockman\b/ => OpenAI
-/\bAnthropic\b|\bClaude\b|\bDario Amodei\b/ => Claude
+[重磅技术与画质横评]
++/帧率|优化|画质|虚幻5|光追|卡顿|\bFPS\b|\bPerformance\b|\bUnreal Engine 5\b|\bUE5\b|\bRay Tracing\b|\bDLSS\b|\bFSR\b|\b4K\b|\bBenchmark\b|\bOptimization\b|\bStutter\b/
++/对比|评测|实测|解析|测试|\bAnalysis\b|\bComparison\b|\bReview\b|\bBreakdown\b|\bDF Direct\b|\bDigital Foundry\b/
+@10
 
 
 # ═══════════════════════════════════════════════════════════════
-#                         Countries & Regions
+#                    2. 独家爆料与大作实机（收紧平台词 + 交叉锁定）
 # ═══════════════════════════════════════════════════════════════
-
-[China]
-国产
-中国
-
-[East Asia]
-日本
-朝鲜
-韩国
-
-[North America]
-美国
-加拿大
-
-[Western Europe]
-法国
-英国
-
-/俄罗斯|俄国/ => Russia
-
-印度
+[独家爆料与大作实机]
+# 已剔除太泛的 Steam，保留头部大厂、焦点大作及核心硬件
++/黑神话|影之刃零|英伟达|任天堂|索尼|\bGTA\s?6\b|\bCyberpunk\b|\bWitcher\b|\bElden Ring\b|\bBlack Myth\b|\bPlayStation\b|\bPS5\b|\bXbox\b|\bSwitch 2\b|\bNintendo\b|\bValve\b|\bNVIDIA\b|\bRTX\b|\bAMD\b/
++/实机|预告|泄露|爆料|官宣|演示|\bGameplay\b|\bTrailer\b|\bReveal\b|\bLeak\b|\bLeaked\b|\bRumor\b|\bAnnouncement\b|\bShowcase\b/
+@10
 
 
 # ═══════════════════════════════════════════════════════════════
-#                         Tech Domains
+#                    3. 社区重大争议与行业地震（二维交叉锁定）
 # ═══════════════════════════════════════════════════════════════
-
-[AI]
-/(?<![a-zA-Z])ai(?![a-zA-Z])/
-人工智能
-
-[Chips]
-芯片
-光刻机
-半导体
-
-/水电|雅鲁藏布江/ => Hydropower
-/光伏|太阳能/ => Solar Power
-核能
-能源
-
-/自动驾驶|无人驾驶|智驾/ => Autonomous Driving
-
-机器人
-/机械狗|四足/ => Robot Dog
-具身智能
-
-/月球|登月|火星|宇宙|飞船|航天|空间站|卫星/ => Aerospace
-
-# Frontier tech
-量子
-脑机
-基因
-
-# Industrial policy
-生产力
+[社区重大争议与行业地震]
+# 必须同时命中“大厂/大作限定词”与“强冲突事件词”，过滤无名小作坊动态
++/游戏|大作|厂商|工作室|\bGame\b|\bStudio\b|\bAAA\b|\bSony\b|\bMicrosoft\b|\bNintendo\b|\bUbisoft\b|\bEA\b|\bValve\b|\bRockstar\b|\bCDPR\b|\bBethesda\b|\bBlizzard\b|\bCapcom\b|\bSquare Enix\b/
++/争议|抵制|差评轰炸|跳票|取消|裁员|道歉|翻车|缩水|\bControversy\b|\bBacklash\b|\bOutrage\b|\bBoycott\b|\bReview Bomb\b|\bDelay\b|\bDelayed\b|\bCanceled\b|\bCancelled\b|\bLawsuit\b|\bLayoffs\b|\bApology\b|\bDowngrade\b/
+@5
