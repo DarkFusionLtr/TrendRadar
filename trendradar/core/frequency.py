@@ -346,3 +346,17 @@ def matches_word_groups(
         # 必须词检查（所有必须词均需命中）
         if required_words:
             all_required_present = all(
+                                _word_matches(req_item, title_lower) for req_item in required_words
+            )
+            if not all_required_present:
+                continue
+
+        # 普通词检查（使用 FastRuleFilter 命中任意一个即可）
+        if normal_words:
+            if not _get_fast_filter(normal_words).match_any(title_lower):
+                continue
+
+        return True
+
+    return False
+
